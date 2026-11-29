@@ -7,7 +7,7 @@ EMACS ?= emacs
 LOAD = -L .
 
 SRCS = org-activity.el org-activity-linux.el org-activity-android.el \
-  org-activity-widget.el
+  org-activity-goals.el org-activity-widget.el
 
 all: compile
 
@@ -17,10 +17,10 @@ compile:
 
 test: compile
 	$(EMACS) --batch $(LOAD) -l test -l test-linux -l test-android \
-	  -l test-widget -f ert-run-tests-batch-and-exit
+	  -l test-goals -l test-widget -f ert-run-tests-batch-and-exit
 
 clean:
 	rm -f $(SRCS:.el=.elc) test.elc test-linux.elc test-android.elc \
-	  test-widget.elc
+	  test-goals.elc test-widget.elc
 
 .PHONY: all compile test clean
