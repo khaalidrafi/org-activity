@@ -26,13 +26,14 @@ commit early/often, never procrastinate).
   `org-activity.el` (engine, Org CLOCK journal),
   `org-activity-linux.el` (system foreground-window source),
   `org-activity-android.el` (Usage Access screen time import),
-  `org-activity-widget.el` (elwidget home-screen widgets).
+  `org-activity-widget.el` (elwidget home-screen widgets),
+  `org-activity-goals.el` (usage credited to agenda TODOs).
 - Provenance: the engine continues `actlog`; the Android module
   continues `android-usage.el`.  Those repos are superseded — do not
   port fixes back to them; fix here.
 - Gate before any push: `make compile` (warnings are errors) and
   `make test` (ERT loads test.el + test-linux.el + test-android.el +
-  test-widget.el, all green).  CI runs the same gate.
+  test-goals.el + test-widget.el, all green).  CI runs the same gate.
 - Tests live next to the modules; add tests BEFORE the fix/feature
   they cover.  Linux tests stub `org-activity-linux--run`; Android
   tests parse fixture strings — neither needs a desktop or a device.

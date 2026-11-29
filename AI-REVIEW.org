@@ -5,6 +5,27 @@ at personally.  Items are removed once reviewed.
 
 * For the next review pass
 
+** TODO review: org-activity-goals.el — new module (usage -> TODO clocks)
+- The whole feature in one breath: regex-matched app usage credited
+  as Org CLOCK lines on agenda TODOs, DONE flip at :ACTIVITY_GOAL:
+  minutes.  Review focus points:
+- CLOCK lines are written by hand into :LOGBOOK: (format matches
+  org-clock-out's output; org-clock-sum re-derives duration from
+  the timestamps, so the => field is display-only).  Confirm a
+  clocktable on a goals file aggregates correctly in your Emacs.
+- DONE flip goes through `org-todo' (repeaters re-file
+  themselves); auto-done is `org-activity-goals-auto-done'.
+- Idempotency rides on the :ACTIVITY_CREDIT: property
+  ("YYYY-MM-DD MINUTES"); per-day reset is string comparison, not
+  clock arithmetic.  Timezone note: the day string and the journal
+  day tables both use Emacs local time, so they agree by
+  construction.
+- Minute flooring: matched seconds floor to minutes per sync; the
+  sub-minute remainder is carried in the journal sum, so the next
+  sync picks it up (no loss, just delayed credit).
+- Evidence: 15 new ERT tests in test-goals.el; suite 115/115,
+  byte-compile clean (warnings-as-errors).
+
 ** PROVENANCE — code continued from two superseded repos
 - Engine (org-activity.el): continued from actlog@ai/main, commit
   range e6e2bd5..HEAD at port time.  Mechanical rename

@@ -7,7 +7,7 @@ org-activity tracks where your time goes and journals it as plain
 Org files you own.  It is a cross-platform, Emacs-native alternative
 to ActivityWatch: the same package runs on a Linux desktop and on
 Android (org.gnu.emacs app or Termux), with no daemon, no database
-and no network.  Four modules, one story:
+and no network.  Five modules, one story:
 
 | Module                     | Covers                                    | Where          |
 |----------------------------+-------------------------------------------+----------------|
@@ -17,6 +17,9 @@ and no network.  Four modules, one story:
 | =org-activity-android.el=  | device-wide per-app screen time from      | Android        |
 |                            | Android's Usage Access data                |                |
 | =org-activity-widget.el=   | home-screen widgets via elwidget          | Android        |
+| =org-activity-goals.el=    | app usage credited to agenda TODOs:       | Android        |
+|                            | regex-matched activities clock the entry  |                |
+|                            | and mark it DONE at the daily goal        |                |
 
 Feature parity with StayFree and ActivityWatch, honestly:
 
@@ -31,6 +34,7 @@ Feature parity with StayFree and ActivityWatch, honestly:
 | Categories + rules               | —        | yes           | yes (report-time, journal untouched)|
 | Usage limits / goals             | yes      | yes           | yes (informs, never blocks)         |
 | Home-screen widgets              | yes      | —             | yes (elwidget module)               |
+| Agenda TODO goals (auto-DONE)     | —        | —             | yes (goals module)                  |
 | AFK detection                    | —        | yes           | yes (idle threshold)                |
 | Charts                           | yes      | yes           | yes (SVG, no external tools)        |
 | Export your data                 | CSV      | JSON          | Org itself + JSON export commands   |
@@ -213,6 +217,54 @@ single open-Emacs tap (an elwidget platform limit, not ours).
 elwidget itself is not a hard dependency: without it the module
 still loads and tests green, and registering the widgets is the only
 step that needs it.
+
+* Goals: usage credited to agenda TODOs
+
+=org-activity-goals.el= closes the loop between screen time and
+your plans.  A TODO declares which app activities count towards it
+and for how long per day:
+
+#+begin_src org
+  ,* TODO Read a book
+    SCHEDULED: <2026-11-28 Sat .+1d>
+    :PROPERTIES:
+    :ACTIVITY_REGEX: ReadEra|Moon\+Reader
+    :ACTIVITY_GOAL:  15
+    :END:
+#+end_src
+
+=:ACTIVITY_REGEX:= matches (case-insensitively) the app label *or*
+the package name of every journal row; =:ACTIVITY_GOAL:= is minutes
+per day.  Each sync:
+
+- sums the minutes the matched apps were used today (Usage Access
+  journal via the Android module, or any source plugged into
+  =org-activity-goals-rows-function=);
+- clocks the *delta* onto the entry's =:LOGBOOK:= with a note naming
+  the apps (=CLOCK:= lines, so =org-clock-sum=, agenda clock tables
+  and =org-clock-report= all see the activity);
+- flips the TODO to DONE through =org-todo= once the goal is met, so
+  repeating habits (like the =.+1d= above) re-file themselves for
+  the next day — the phone use *is* the completion.
+
+Crediting is idempotent per day: =:ACTIVITY_CREDIT:= records
+="YYYY-MM-DD MINUTES"= already clocked, and a new day starts from
+zero.  Usage on the phone is credited the next time Emacs syncs —
+no daemon runs on the device.
+
+#+begin_src emacs-lisp
+  (use-package org-activity
+    :vc (:url "https://github.com/khaalidrafi/org-activity.git" :rev "PIN")
+    :config
+    (org-activity-mode +1)
+    ;; credit TODO goals every 5 minutes
+    (org-activity-goals-mode +1))
+#+end_src
+
+=M-x org-activity-goals-sync= does one pass over
+=org-agenda-files= (or =org-activity-goals-files=);
+=M-x org-activity-goals-check-entry= syncs only the TODO at point.
+Set =org-activity-goals-auto-done= nil to only clock, never flip.
 
 * Install
 
